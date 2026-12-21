@@ -11,13 +11,17 @@ struct CostsView: View {
         let summary = Domain.calculateCosts(servers, rates: state.rates)
         ScrollView {
             VStack(alignment: .leading, spacing: 16) {
-                LazyVGrid(columns: [GridItem(.flexible()), GridItem(.flexible()), GridItem(.flexible())], spacing: 14) {
-                    MetricTile(title: "折合月付", value: "¥ \(Domain.money(summary.monthlyTotal))", footnote: "计入 \(summary.includedCount) 台")
-                    MetricTile(title: "折合年付", value: "¥ \(Domain.money(summary.yearlyTotal))", footnote: "单期合计 ¥ \(Domain.money(summary.recordedTotal))", tint: .indigo)
-                    MetricTile(title: "未计入", value: "\(summary.excludedCount)", footnote: "手动排除 \(servers.filter(\.excludeFromCosts).count) 台", tint: .orange)
+                Panel {
+                    HStack(spacing: 0) {
+                        MetricTile(title: "折合月付", value: "¥ \(Domain.money(summary.monthlyTotal))", footnote: "计入 \(summary.includedCount) 台")
+                        Divider().frame(height: 52)
+                        MetricTile(title: "折合年付", value: "¥ \(Domain.money(summary.yearlyTotal))", footnote: "单期合计 ¥ \(Domain.money(summary.recordedTotal))")
+                        Divider().frame(height: 52)
+                        MetricTile(title: "未计入", value: "\(summary.excludedCount)", footnote: "手动排除 \(servers.filter(\.excludeFromCosts).count) 台")
+                    }
                 }
 
-                GlassCard {
+                Panel {
                     VStack(alignment: .leading, spacing: 10) {
                         Text("按服务商折合月付").font(.headline)
                         ForEach(Domain.providerGroups(servers), id: \.name) { group in
@@ -32,7 +36,7 @@ struct CostsView: View {
                     }
                 }
 
-                GlassCard {
+                Panel {
                     VStack(alignment: .leading, spacing: 10) {
                         Text("参与统计的服务器").font(.headline)
                         ForEach(servers) { server in
@@ -58,7 +62,7 @@ struct CostsView: View {
                     }
                 }
 
-                GlassCard {
+                Panel {
                     VStack(alignment: .leading, spacing: 12) {
                         Text("自定义组合").font(.headline)
                         Text("组合按所选机器单独计算，不受上方“参与统计”开关影响。")
@@ -92,7 +96,7 @@ struct CostsView: View {
                     }
                 }
 
-                GlassCard {
+                Panel {
                     VStack(alignment: .leading, spacing: 10) {
                         Text("参考汇率（1 外币 = 多少人民币）").font(.headline)
                         Text("仅用于预算估算，不会发起付款。")
@@ -119,7 +123,7 @@ struct CostsView: View {
                     }
                 }
             }
-            .padding(20)
+            .padding(16)
         }
         .sheet(item: $editingGroup) { group in
             CostGroupEditor(group: group)

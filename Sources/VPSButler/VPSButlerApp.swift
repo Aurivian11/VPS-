@@ -18,6 +18,7 @@ struct VPSButlerApp: App {
         }
         .defaultSize(width: 1180, height: 700)
         .windowResizability(.contentMinSize)
+        .windowToolbarStyle(.unified)
         .commands {
             CommandGroup(replacing: .newItem) {
                 Button("添加服务器") { state.openNewServer() }

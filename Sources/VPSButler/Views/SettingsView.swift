@@ -124,7 +124,8 @@ struct SettingsView: View {
             }
         }
         .formStyle(.grouped)
-        .padding(12)
+        .scrollContentBackground(.hidden)
+        .padding(8)
         .onAppear { state.refreshBackups() }
         .alert("清空全部业务数据？", isPresented: $confirmClear) {
             Button("清空", role: .destructive) { state.clearAllData() }

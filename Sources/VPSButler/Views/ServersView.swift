@@ -3,7 +3,14 @@ import VPSButlerCore
 
 struct ServersView: View {
     @Environment(AppState.self) private var state
-    @State private var viewMode: ServerViewMode = .cards
+    @AppStorage("servers.viewMode") private var viewModeRaw = ServerViewMode.list.rawValue
+
+    private var viewMode: Binding<ServerViewMode> {
+        Binding(
+            get: { ServerViewMode(rawValue: viewModeRaw) ?? .list },
+            set: { viewModeRaw = $0.rawValue }
+        )
+    }
     @State private var sortMode: ServerSort = .smart
     @State private var selecting = false
     @State private var selected: Set<UUID> = []
@@ -19,7 +26,7 @@ struct ServersView: View {
         HSplitView {
             VStack(spacing: 0) {
                 controls
-                Divider()
+                Hairline()
                 if servers.isEmpty {
                     EmptyState(
                         title: "没有匹配的服务器",
@@ -31,10 +38,11 @@ struct ServersView: View {
                 } else {
                     ScrollView {
                         content(servers)
-                            .padding(16)
+                            .padding(12)
                     }
                 }
                 if selecting {
+                    Hairline()
                     batchBar
                 }
             }
@@ -42,10 +50,11 @@ struct ServersView: View {
 
             if let id = state.selectedServerID, let server = state.servers.first(where: { $0.id == id }) {
                 ServerDetailView(server: server)
-                    .frame(minWidth: 360, idealWidth: 420)
+                    .frame(minWidth: 340, idealWidth: 400)
             } else {
                 EmptyState(title: "选择一台服务器", detail: "右侧会显示连接、账单、域名和备注。")
                     .frame(maxWidth: .infinity, maxHeight: .infinity)
+                    .inspectorBackground()
             }
         }
         .alert("删除所选服务器？", isPresented: $confirmDelete) {
@@ -61,54 +70,79 @@ struct ServersView: View {
     }
 
     private var controls: some View {
-        HStack {
-            Picker("视图", selection: $viewMode) {
+        HStack(spacing: 10) {
+            Picker("视图", selection: viewMode) {
                 ForEach(ServerViewMode.allCases, id: \.self) { mode in
                     Text(mode.label).tag(mode)
                 }
             }
             .pickerStyle(.segmented)
-            .frame(width: 240)
+            .frame(width: 220)
 
             Picker("排序", selection: $sortMode) {
                 ForEach(ServerSort.allCases, id: \.self) { mode in
                     Text(mode.label).tag(mode)
                 }
             }
-            .frame(width: 140)
+            .labelsHidden()
+            .frame(width: 120)
 
             Spacer()
-            Button(selecting ? "完成多选" : "多选") {
+            Button(selecting ? "完成" : "多选") {
                 selecting.toggle()
                 if !selecting { selected.removeAll() }
             }
+            .controlSize(.small)
         }
-        .padding(12)
+        .padding(.horizontal, 12)
+        .padding(.vertical, 8)
     }
 
     @ViewBuilder
     private func content(_ servers: [ServerRecord]) -> some View {
-        switch viewMode {
+        switch viewMode.wrappedValue {
         case .cards:
-            LazyVGrid(columns: [GridItem(.adaptive(minimum: 230), spacing: 12)], spacing: 12) {
+            LazyVGrid(columns: [GridItem(.adaptive(minimum: 220), spacing: 10)], spacing: 10) {
                 ForEach(servers) { server in
                     serverCard(server)
                 }
             }
         case .list:
-            VStack(spacing: 8) {
+            VStack(spacing: 0) {
                 ForEach(servers) { server in
                     serverRow(server)
+                    if server.id != servers.last?.id { Hairline() }
                 }
             }
+            .background {
+                RoundedRectangle(cornerRadius: 10, style: .continuous)
+                    .fill(Color(nsColor: .controlBackgroundColor).opacity(0.38))
+            }
+            .overlay {
+                RoundedRectangle(cornerRadius: 10, style: .continuous)
+                    .strokeBorder(Color(nsColor: .separatorColor).opacity(0.7), lineWidth: 1)
+            }
         case .provider:
-            VStack(alignment: .leading, spacing: 16) {
+            VStack(alignment: .leading, spacing: 14) {
                 ForEach(Domain.providerGroups(servers), id: \.name) { group in
-                    VStack(alignment: .leading, spacing: 8) {
-                        Text("\(group.name) · \(group.servers.count)")
-                            .font(.headline)
-                        ForEach(group.servers) { server in
-                            serverRow(server)
+                    VStack(alignment: .leading, spacing: 6) {
+                        Text("\(group.name)  \(group.servers.count)")
+                            .font(.caption.weight(.semibold))
+                            .foregroundStyle(.secondary)
+                            .padding(.horizontal, 4)
+                        VStack(spacing: 0) {
+                            ForEach(group.servers) { server in
+                                serverRow(server)
+                                if server.id != group.servers.last?.id { Hairline() }
+                            }
+                        }
+                        .background {
+                            RoundedRectangle(cornerRadius: 10, style: .continuous)
+                                .fill(Color(nsColor: .controlBackgroundColor).opacity(0.38))
+                        }
+                        .overlay {
+                            RoundedRectangle(cornerRadius: 10, style: .continuous)
+                                .strokeBorder(Color(nsColor: .separatorColor).opacity(0.7), lineWidth: 1)
                         }
                     }
                 }
@@ -120,14 +154,19 @@ struct ServersView: View {
         Button {
             tap(server)
         } label: {
-            GlassCard {
-                VStack(alignment: .leading, spacing: 8) {
+            Panel(padding: 12) {
+                VStack(alignment: .leading, spacing: 7) {
                     HStack {
                         if selecting {
                             Image(systemName: selected.contains(server.id) ? "checkmark.circle.fill" : "circle")
+                                .foregroundStyle(.secondary)
                         }
                         Text(server.name).font(.headline)
-                        if server.isPinned { Image(systemName: "pin.fill").foregroundStyle(.orange) }
+                        if server.isPinned {
+                            Image(systemName: "pin.fill")
+                                .font(.caption2)
+                                .foregroundStyle(.secondary)
+                        }
                         Spacer()
                         StatusBadge(status: server.status)
                     }
@@ -147,10 +186,10 @@ struct ServersView: View {
                     }
                 }
             }
-            .overlay(
-                RoundedRectangle(cornerRadius: 18)
-                    .strokeBorder(state.selectedServerID == server.id ? Color.accentColor : .clear, lineWidth: 2)
-            )
+            .overlay {
+                RoundedRectangle(cornerRadius: 10, style: .continuous)
+                    .strokeBorder(state.selectedServerID == server.id ? Color.accentColor.opacity(0.8) : .clear, lineWidth: 1.5)
+            }
         }
         .buttonStyle(.plain)
     }
@@ -159,14 +198,19 @@ struct ServersView: View {
         Button {
             tap(server)
         } label: {
-            HStack {
+            HStack(spacing: 10) {
                 if selecting {
                     Image(systemName: selected.contains(server.id) ? "checkmark.circle.fill" : "circle")
+                        .foregroundStyle(.secondary)
                 }
-                VStack(alignment: .leading) {
-                    HStack {
-                        Text(server.name).font(.body.weight(.medium))
-                        if server.isPinned { Image(systemName: "pin.fill").foregroundStyle(.orange).font(.caption) }
+                VStack(alignment: .leading, spacing: 2) {
+                    HStack(spacing: 6) {
+                        Text(server.name)
+                        if server.isPinned {
+                            Image(systemName: "pin.fill")
+                                .font(.caption2)
+                                .foregroundStyle(.secondary)
+                        }
                     }
                     Text("\(server.provider.isEmpty ? "未填写服务商" : server.provider) · \(server.ipAddress.isEmpty ? "无地址" : server.ipAddress)")
                         .font(.caption)
@@ -175,9 +219,12 @@ struct ServersView: View {
                 Spacer()
                 StatusBadge(status: server.status)
                 DueBadge(server: server)
+                    .frame(width: 92, alignment: .trailing)
             }
-            .padding(12)
-            .background(.regularMaterial, in: RoundedRectangle(cornerRadius: 12, style: .continuous))
+            .padding(.horizontal, 12)
+            .padding(.vertical, 8)
+            .background(state.selectedServerID == server.id ? Color.accentColor.opacity(0.14) : Color.clear)
+            .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
     }
@@ -185,6 +232,7 @@ struct ServersView: View {
     private var batchBar: some View {
         HStack {
             Text("已选 \(selected.count) 台")
+                .foregroundStyle(.secondary)
             Spacer()
             Menu("改状态") {
                 ForEach(ServerStatus.allCases, id: \.self) { status in
@@ -200,7 +248,8 @@ struct ServersView: View {
             Button("删除", role: .destructive) { confirmDelete = true }
                 .disabled(selected.isEmpty)
         }
-        .padding(12)
+        .controlSize(.small)
+        .padding(10)
         .background(.bar)
     }
 

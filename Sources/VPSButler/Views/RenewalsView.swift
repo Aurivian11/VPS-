@@ -17,7 +17,7 @@ struct RenewalsView: View {
 
         ScrollView {
             VStack(alignment: .leading, spacing: 16) {
-                GlassCard {
+                Panel {
                     VStack(alignment: .leading, spacing: 10) {
                         Text("到期一览").font(.headline)
                         if upcoming.isEmpty {
@@ -41,9 +41,10 @@ struct RenewalsView: View {
                             }
                         }
                     }
+                    .frame(maxWidth: .infinity, alignment: .leading)
                 }
 
-                GlassCard {
+                Panel {
                     VStack(alignment: .leading, spacing: 10) {
                         Text("续费历史").font(.headline)
                         if rows.isEmpty {
@@ -68,9 +69,10 @@ struct RenewalsView: View {
                             }
                         }
                     }
+                    .frame(maxWidth: .infinity, alignment: .leading)
                 }
             }
-            .padding(20)
+            .padding(16)
         }
     }
 }

@@ -18,9 +18,9 @@ struct CommandsView: View {
                 TextField("搜索指令", text: $query)
                     .textFieldStyle(.roundedBorder)
                 Button("添加指令") { editing = CommandRecord() }
-                    .buttonStyle(.borderedProminent)
             }
-            .padding(16)
+            .padding(12)
+            .background(.bar)
 
             if commands.isEmpty {
                 EmptyState(title: "指令库是空的", detail: "这里只保存和复制命令，不会连接服务器执行。", actionTitle: "添加指令") {
@@ -52,9 +52,11 @@ struct CommandsView: View {
                                 Text(command.note).font(.caption).foregroundStyle(.secondary)
                             }
                         }
-                        .padding(.vertical, 6)
+                        .padding(.vertical, 4)
                     }
                 }
+                .scrollContentBackground(.hidden)
+                .listStyle(.inset)
             }
         }
         .sheet(item: $editing) { command in

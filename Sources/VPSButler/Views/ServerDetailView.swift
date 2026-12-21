@@ -20,7 +20,7 @@ struct ServerDetailView: View {
                 Spacer()
                 StatusBadge(status: server.status)
             }
-            .padding(16)
+            .padding(14)
 
             HStack {
                 Button("编辑") { state.openEditor(server) }
@@ -35,7 +35,8 @@ struct ServerDetailView: View {
                 }
                 Spacer()
             }
-            .padding(.horizontal, 16)
+            .controlSize(.small)
+            .padding(.horizontal, 14)
             .padding(.bottom, 8)
 
             Picker("详情", selection: $tab) {
@@ -45,7 +46,10 @@ struct ServerDetailView: View {
                 Text("域名与备注").tag(3)
             }
             .pickerStyle(.segmented)
-            .padding(.horizontal, 16)
+            .padding(.horizontal, 14)
+            .padding(.bottom, 6)
+
+            Hairline()
 
             ScrollView {
                 VStack(alignment: .leading, spacing: 16) {
@@ -59,7 +63,7 @@ struct ServerDetailView: View {
                 .padding(16)
             }
         }
-        .background(.ultraThinMaterial)
+        .inspectorBackground()
         .onDisappear { state.hideSecrets() }
     }
 
