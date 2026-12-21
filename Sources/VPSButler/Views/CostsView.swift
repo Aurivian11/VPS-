@@ -61,6 +61,9 @@ struct CostsView: View {
                 GlassCard {
                     VStack(alignment: .leading, spacing: 12) {
                         Text("自定义组合").font(.headline)
+                        Text("组合按所选机器单独计算，不受上方“参与统计”开关影响。")
+                            .font(.caption)
+                            .foregroundStyle(.secondary)
                         HStack {
                             TextField("组合名称", text: $groupName)
                             Button("新建组合") {

@@ -394,7 +394,7 @@ public enum Domain {
             servers: [tokyo, frankfurt, singapore],
             commands: [
                 CommandRecord(title: "查看磁盘", category: "巡检", command: "df -h", note: "只保存和复制，不会远程执行。"),
-                CommandRecord(title: "查看内存", category: "巡检", command: "free -h", note: ""),
+                CommandRecord(title: "查看内存", category: "巡检", command: "free -h", note: "只保存和复制，不会远程执行。"),
             ]
         )
         vault.costGroups = [CostGroup(name: "业务相关", serverIds: [tokyo.id, singapore.id])]

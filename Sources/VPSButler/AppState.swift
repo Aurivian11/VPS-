@@ -49,10 +49,11 @@ final class AppState {
     var banner: String?
     var errorMessage: String?
     var isLocked = false
-    var unlockedSecrets: Set<UUID> = []
+    var unlockedSecrets: Set<String> = []
     var secretRevealDeadline: Date?
     var telegramOffset = 0
     var lastReminderCheck: Date?
+    var backupFiles: [URL] = []
 
     private var key: SymmetricKey?
     private var persistTask: Task<Void, Never>?
@@ -74,8 +75,9 @@ final class AppState {
 
     func start() {
         do {
-            key = try KeychainStore.loadOrCreateKey()
+            key = try LocalKeyStore.loadOrCreateKey()
             try loadVault()
+            refreshBackups()
             isLocked = vault.settings.lockEnabled
             startTimers()
             requestNotificationPermission()
@@ -258,8 +260,16 @@ final class AppState {
         banner = "已清空服务器、续费和指令记录。"
     }
 
-    func revealSecrets(for id: UUID) {
-        unlockedSecrets.insert(id)
+    func secretKey(serverID: UUID, field: String) -> String {
+        "\(serverID.uuidString):\(field)"
+    }
+
+    func isSecretRevealed(serverID: UUID, field: String) -> Bool {
+        unlockedSecrets.contains(secretKey(serverID: serverID, field: field))
+    }
+
+    func revealSecret(serverID: UUID, field: String) {
+        unlockedSecrets.insert(secretKey(serverID: serverID, field: field))
         secretRevealDeadline = Date().addingTimeInterval(45)
         secretTimer?.invalidate()
         secretTimer = Timer.scheduledTimer(withTimeInterval: 45, repeats: false) { [weak self] _ in
@@ -340,7 +350,12 @@ final class AppState {
         let url = try VaultPaths.backupsDirectory().appendingPathComponent("\(kind)-\(stamp).vpsvault")
         try data.write(to: url, options: .atomic)
         pruneBackups()
+        refreshBackups()
         return url
+    }
+
+    func refreshBackups() {
+        backupFiles = listBackups()
     }
 
     func listBackups() -> [URL] {
@@ -364,6 +379,7 @@ final class AppState {
         vault.settings.lockPasswordHash = currentSettings.lockPasswordHash
         vault.settings.lockSalt = currentSettings.lockSalt
         try persistNow()
+        refreshBackups()
         banner = "已从备份恢复 \(vault.servers.count) 台服务器。"
     }
 
@@ -413,6 +429,8 @@ final class AppState {
         }
         if !existing && !hasToday {
             _ = try? makeBackup(kind: "auto")
+        } else {
+            refreshBackups()
         }
     }
 

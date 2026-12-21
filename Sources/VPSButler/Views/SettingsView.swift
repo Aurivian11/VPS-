@@ -76,7 +76,7 @@ struct SettingsView: View {
             }
 
             Section("备份与恢复") {
-                Text("资料库使用 AES-256-GCM 加密，密钥保存在本机钥匙串。每日自动备份保留 7 份，手动和恢复前备份保留 30 份。")
+                Text("资料库使用 AES-256-GCM 加密，密钥保存在本机应用目录。每日自动备份保留 7 份，手动和恢复前备份保留 30 份。")
                     .font(.caption)
                     .foregroundStyle(.secondary)
                 Button("立即手动备份") {
@@ -89,7 +89,7 @@ struct SettingsView: View {
                 }
                 Button("导出加密备份…") { exportBackup() }
                 Button("从文件恢复…") { importing = true }
-                ForEach(state.listBackups(), id: \.path) { url in
+                ForEach(state.backupFiles, id: \.path) { url in
                     HStack {
                         Text(url.lastPathComponent).font(.caption.monospaced())
                         Spacer()
@@ -125,6 +125,7 @@ struct SettingsView: View {
         }
         .formStyle(.grouped)
         .padding(12)
+        .onAppear { state.refreshBackups() }
         .alert("清空全部业务数据？", isPresented: $confirmClear) {
             Button("清空", role: .destructive) { state.clearAllData() }
             Button("取消", role: .cancel) {}

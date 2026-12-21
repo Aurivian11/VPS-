@@ -33,12 +33,12 @@ struct RootView: View {
         .sheet(isPresented: $state.showingEditor) {
             ServerEditorView()
                 .environment(state)
-                .frame(minWidth: 760, minHeight: 640)
+                .frame(minWidth: 720, minHeight: 560)
         }
         .sheet(isPresented: $state.showingRenewal) {
             RenewalSheet()
                 .environment(state)
-                .frame(minWidth: 480, minHeight: 460)
+                .frame(minWidth: 480, minHeight: 420)
         }
         .alert("出错了", isPresented: Binding(
             get: { state.errorMessage != nil },

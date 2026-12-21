@@ -7,9 +7,8 @@ struct ServerDetailView: View {
     @State private var tab = 0
 
     var body: some View {
-        let revealed = state.unlockedSecrets.contains(server.id)
         VStack(alignment: .leading, spacing: 0) {
-            HStack {
+            HStack(alignment: .top) {
                 VStack(alignment: .leading, spacing: 4) {
                     HStack {
                         Text(server.name).font(.title2.weight(.semibold))
@@ -23,6 +22,22 @@ struct ServerDetailView: View {
             }
             .padding(16)
 
+            HStack {
+                Button("编辑") { state.openEditor(server) }
+                Button("记录续费") {
+                    state.renewalServerID = server.id
+                    state.showingRenewal = true
+                }
+                Button(server.isPinned ? "取消置顶" : "置顶") {
+                    var next = server
+                    next.isPinned.toggle()
+                    state.upsertServer(next)
+                }
+                Spacer()
+            }
+            .padding(.horizontal, 16)
+            .padding(.bottom, 8)
+
             Picker("详情", selection: $tab) {
                 Text("连接").tag(0)
                 Text("账单").tag(1)
@@ -35,7 +50,7 @@ struct ServerDetailView: View {
             ScrollView {
                 VStack(alignment: .leading, spacing: 16) {
                     switch tab {
-                    case 0: connection(revealed: revealed)
+                    case 0: connection
                     case 1: billing
                     case 2: info
                     default: domains
@@ -43,28 +58,12 @@ struct ServerDetailView: View {
                 }
                 .padding(16)
             }
-
-            Divider()
-            HStack {
-                Button("编辑") { state.openEditor(server) }
-                Button("记录续费") {
-                    state.renewalServerID = server.id
-                    state.showingRenewal = true
-                }
-                Spacer()
-                Button(server.isPinned ? "取消置顶" : "置顶") {
-                    var next = server
-                    next.isPinned.toggle()
-                    state.upsertServer(next)
-                }
-            }
-            .padding(12)
         }
         .background(.ultraThinMaterial)
         .onDisappear { state.hideSecrets() }
     }
 
-    private func connection(revealed: Bool) -> some View {
+    private var connection: some View {
         VStack(alignment: .leading, spacing: 16) {
             labeled("地址", server.ipAddress.isEmpty ? "未填写" : "\(server.username)@\(server.ipAddress):\(server.sshPort)")
             labeled("地区 / 套餐", [server.region, server.plan].filter { !$0.isEmpty }.joined(separator: " · ").ifEmpty("未填写"))
@@ -79,8 +78,8 @@ struct ServerDetailView: View {
                 title: "SSH",
                 username: server.username,
                 secret: server.sshPassword,
-                revealed: revealed,
-                onReveal: { state.revealSecrets(for: server.id) },
+                revealed: state.isSecretRevealed(serverID: server.id, field: "ssh"),
+                onReveal: { state.revealSecret(serverID: server.id, field: "ssh") },
                 onCopyUser: { state.copy(server.username, label: " SSH 账号") },
                 onCopySecret: { state.copy(server.sshPassword, label: " SSH 密码") }
             )
@@ -88,8 +87,8 @@ struct ServerDetailView: View {
                 title: "服务商控制台",
                 username: server.serverURLUsername,
                 secret: server.serverURLPassword,
-                revealed: revealed,
-                onReveal: { state.revealSecrets(for: server.id) },
+                revealed: state.isSecretRevealed(serverID: server.id, field: "provider"),
+                onReveal: { state.revealSecret(serverID: server.id, field: "provider") },
                 onCopyUser: { state.copy(server.serverURLUsername, label: "服务商账号") },
                 onCopySecret: { state.copy(server.serverURLPassword, label: "服务商密码") }
             )
@@ -100,8 +99,8 @@ struct ServerDetailView: View {
                 title: "面板",
                 username: server.panelUsername,
                 secret: server.panelPassword,
-                revealed: revealed,
-                onReveal: { state.revealSecrets(for: server.id) },
+                revealed: state.isSecretRevealed(serverID: server.id, field: "panel"),
+                onReveal: { state.revealSecret(serverID: server.id, field: "panel") },
                 onCopyUser: { state.copy(server.panelUsername, label: "面板账号") },
                 onCopySecret: { state.copy(server.panelPassword, label: "面板密码") }
             )
