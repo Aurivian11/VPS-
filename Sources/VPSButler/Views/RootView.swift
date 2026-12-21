@@ -28,11 +28,14 @@ struct RootView: View {
                     detail
                         .butlerBackground()
                         .navigationTitle(state.selectedSidebar.title)
+                        .toolbarBackground(.ultraThinMaterial, for: .windowToolbar)
                         .toolbar {
                             ToolbarItem(placement: .automatic) {
-                                TextField("搜索名称、IP、服务商或标签", text: $state.searchText)
-                                    .textFieldStyle(.roundedBorder)
-                                    .frame(minWidth: 200, idealWidth: 260, maxWidth: 300)
+                                GlassSearchField(
+                                    placeholder: "搜索名称、IP、服务商或标签",
+                                    text: $state.searchText,
+                                    width: 260
+                                )
                             }
                             ToolbarItem(placement: .primaryAction) {
                                 Button {
@@ -40,6 +43,7 @@ struct RootView: View {
                                 } label: {
                                     Label("添加服务器", systemImage: "plus")
                                 }
+                                .buttonStyle(GlassButtonStyle(prominent: true))
                             }
                         }
                 }
@@ -47,6 +51,7 @@ struct RootView: View {
             }
         }
         .background(WindowChrome())
+        .buttonStyle(GlassButtonStyle())
         .preferredColorScheme(colorScheme)
         .onAppear { applyAppearance() }
         .onChange(of: state.settings.appearance) { _, _ in
@@ -56,13 +61,13 @@ struct RootView: View {
             ServerEditorView()
                 .environment(state)
                 .frame(minWidth: 700, minHeight: 500)
-                .background(VisualEffectView(material: .sheet, blendingMode: .behindWindow))
+                .glassSheet()
         }
         .sheet(isPresented: $state.showingRenewal) {
             RenewalSheet()
                 .environment(state)
                 .frame(minWidth: 480, minHeight: 420)
-                .background(VisualEffectView(material: .sheet, blendingMode: .behindWindow))
+                .glassSheet()
         }
         .alert("出错了", isPresented: Binding(
             get: { state.errorMessage != nil },
@@ -126,12 +131,13 @@ struct RootView: View {
                 .foregroundStyle(.secondary)
             Text("VPS 管家已锁定")
                 .font(.title3.weight(.semibold))
-            SecureField("输入锁定密码", text: $lockPassword)
-                .textFieldStyle(.roundedBorder)
-                .frame(width: 240)
-                .onSubmit(unlock)
+            GlassField {
+                SecureField("输入锁定密码", text: $lockPassword)
+            }
+            .frame(width: 240)
+            .onSubmit(unlock)
             Button("解锁", action: unlock)
-                .buttonStyle(.borderedProminent)
+                .buttonStyle(GlassButtonStyle(prominent: true))
                 .keyboardShortcut(.defaultAction)
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity)

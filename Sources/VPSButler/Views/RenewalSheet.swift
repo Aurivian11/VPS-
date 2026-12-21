@@ -19,21 +19,30 @@ struct RenewalSheet: View {
                 .font(.title2.weight(.semibold))
             if let server {
                 Text(server.name).foregroundStyle(.secondary)
-                Form {
-                    TextField("实际支付金额", text: $amount)
-                    Picker("币种", selection: $currency) {
-                        ForEach(CurrencyCode.allCases, id: \.self) { Text($0.rawValue).tag($0) }
+                VStack(alignment: .leading, spacing: 10) {
+                    LabeledGlassField(title: "实际支付金额") { TextField("实际支付金额", text: $amount) }
+                    HStack {
+                        Text("币种")
+                        Spacer()
+                        GlassMenuPicker(
+                            items: CurrencyCode.allCases.map { ($0, $0.rawValue) },
+                            selection: $currency
+                        )
                     }
-                    Picker("周期", selection: $cycle) {
-                        ForEach(BillingCycle.allCases, id: \.self) { Text($0.label).tag($0) }
+                    HStack {
+                        Text("周期")
+                        Spacer()
+                        GlassMenuPicker(
+                            items: BillingCycle.allCases.map { ($0, $0.label) },
+                            selection: $cycle
+                        )
                     }
                     Stepper("周期数量 \(periods)", value: $periods, in: 1...120)
-                    TextField("支付日期", text: $paidOn)
-                    TextField("起算日（可空）", text: $baseDate)
-                    TextField("新到期日（可空，自动计算）", text: $newExpiry)
-                    TextField("备注", text: $note)
+                    LabeledGlassField(title: "支付日期") { TextField("支付日期", text: $paidOn) }
+                    LabeledGlassField(title: "起算日（可空）") { TextField("起算日（可空）", text: $baseDate) }
+                    LabeledGlassField(title: "新到期日（可空，自动计算）") { TextField("新到期日（可空，自动计算）", text: $newExpiry) }
+                    LabeledGlassField(title: "备注") { TextField("备注", text: $note) }
                 }
-                .formStyle(.grouped)
                 HStack {
                     Button("按周期预填到期日") {
                         do {
@@ -62,7 +71,7 @@ struct RenewalSheet: View {
                             note: note
                         )
                     }
-                    .buttonStyle(.borderedProminent)
+                    .buttonStyle(GlassButtonStyle(prominent: true))
                 }
             } else {
                 Text("请先选择服务器。")

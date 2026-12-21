@@ -15,12 +15,11 @@ struct CommandsView: View {
 
         VStack(spacing: 0) {
             HStack {
-                TextField("搜索指令", text: $query)
-                    .textFieldStyle(.roundedBorder)
+                GlassSearchField(placeholder: "搜索指令", text: $query)
                 Button("添加指令") { editing = CommandRecord() }
+                    .buttonStyle(GlassButtonStyle(prominent: true))
             }
             .padding(12)
-            .background(.bar)
 
             if commands.isEmpty {
                 EmptyState(title: "指令库是空的", detail: "这里只保存和复制命令，不会连接服务器执行。", actionTitle: "添加指令") {
@@ -45,6 +44,7 @@ struct CommandsView: View {
                                 Button("编辑") { editing = command }
                                 Button("删除", role: .destructive) { state.deleteCommand(command.id) }
                             }
+                            .buttonStyle(GlassButtonStyle(compact: true))
                             Text(command.command)
                                 .font(.body.monospaced())
                                 .textSelection(.enabled)
@@ -62,7 +62,8 @@ struct CommandsView: View {
         .sheet(item: $editing) { command in
             CommandEditor(command: command)
                 .environment(state)
-                .frame(width: 520, height: 420)
+                .frame(width: 520, height: 560)
+                .glassSheet()
         }
     }
 }
@@ -76,13 +77,20 @@ struct CommandEditor: View {
         VStack(alignment: .leading, spacing: 12) {
             Text(command.title.isEmpty ? "添加指令" : "编辑指令")
                 .font(.title2.weight(.semibold))
-            TextField("标题", text: $command.title)
-            TextField("分类", text: $command.category)
-            TextEditor(text: $command.command)
-                .font(.body.monospaced())
-                .frame(minHeight: 140)
-                .overlay(RoundedRectangle(cornerRadius: 8).strokeBorder(.quaternary))
-            TextField("备注", text: $command.note, axis: .vertical)
+            LabeledGlassField(title: "标题") { TextField("标题", text: $command.title) }
+            LabeledGlassField(title: "分类") { TextField("分类", text: $command.category) }
+            VStack(alignment: .leading, spacing: 4) {
+                Text("命令")
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
+                TextEditor(text: $command.command)
+                    .font(.body.monospaced())
+                    .scrollContentBackground(.hidden)
+                    .frame(minHeight: 140)
+                    .padding(8)
+                    .background { GlassFill(radius: 8) }
+            }
+            LabeledGlassField(title: "备注") { TextField("备注", text: $command.note, axis: .vertical) }
             Text("保存后只能复制，应用不会执行这些命令。")
                 .font(.caption)
                 .foregroundStyle(.secondary)
@@ -100,7 +108,7 @@ struct CommandEditor: View {
                     state.upsertCommand(command)
                     dismiss()
                 }
-                .buttonStyle(.borderedProminent)
+                .buttonStyle(GlassButtonStyle(prominent: true))
             }
         }
         .padding(20)

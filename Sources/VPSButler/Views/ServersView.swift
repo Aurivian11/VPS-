@@ -71,28 +71,23 @@ struct ServersView: View {
 
     private var controls: some View {
         HStack(spacing: 10) {
-            Picker("视图", selection: viewMode) {
-                ForEach(ServerViewMode.allCases, id: \.self) { mode in
-                    Text(mode.label).tag(mode)
-                }
-            }
-            .pickerStyle(.segmented)
-            .frame(width: 220)
-
-            Picker("排序", selection: $sortMode) {
-                ForEach(ServerSort.allCases, id: \.self) { mode in
-                    Text(mode.label).tag(mode)
-                }
-            }
-            .labelsHidden()
-            .frame(width: 120)
-
+            Text("视图")
+                .font(.caption)
+                .foregroundStyle(.secondary)
+            GlassSegmented(
+                items: ServerViewMode.allCases.map { ($0, $0.label) },
+                selection: viewMode
+            )
+            GlassMenuPicker(
+                items: ServerSort.allCases.map { ($0, $0.label) },
+                selection: $sortMode
+            )
             Spacer()
             Button(selecting ? "完成" : "多选") {
                 selecting.toggle()
                 if !selecting { selected.removeAll() }
             }
-            .controlSize(.small)
+            .buttonStyle(GlassButtonStyle(compact: true))
         }
         .padding(.horizontal, 12)
         .padding(.vertical, 8)
@@ -114,14 +109,7 @@ struct ServersView: View {
                     if server.id != servers.last?.id { Hairline() }
                 }
             }
-            .background {
-                RoundedRectangle(cornerRadius: 10, style: .continuous)
-                    .fill(Color(nsColor: .controlBackgroundColor).opacity(0.38))
-            }
-            .overlay {
-                RoundedRectangle(cornerRadius: 10, style: .continuous)
-                    .strokeBorder(Color(nsColor: .separatorColor).opacity(0.7), lineWidth: 1)
-            }
+            .background { GlassFill(radius: 10) }
         case .provider:
             VStack(alignment: .leading, spacing: 14) {
                 ForEach(Domain.providerGroups(servers), id: \.name) { group in
@@ -136,14 +124,7 @@ struct ServersView: View {
                                 if server.id != group.servers.last?.id { Hairline() }
                             }
                         }
-                        .background {
-                            RoundedRectangle(cornerRadius: 10, style: .continuous)
-                                .fill(Color(nsColor: .controlBackgroundColor).opacity(0.38))
-                        }
-                        .overlay {
-                            RoundedRectangle(cornerRadius: 10, style: .continuous)
-                                .strokeBorder(Color(nsColor: .separatorColor).opacity(0.7), lineWidth: 1)
-                        }
+                        .background { GlassFill(radius: 10) }
                     }
                 }
             }
@@ -248,9 +229,9 @@ struct ServersView: View {
             Button("删除", role: .destructive) { confirmDelete = true }
                 .disabled(selected.isEmpty)
         }
-        .controlSize(.small)
+        .buttonStyle(GlassButtonStyle(compact: true))
         .padding(10)
-        .background(.bar)
+        .background { GlassFill(radius: 0) }
     }
 
     private func tap(_ server: ServerRecord) {

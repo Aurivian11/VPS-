@@ -22,7 +22,7 @@ struct ServerDetailView: View {
             }
             .padding(14)
 
-            HStack {
+            HStack(spacing: 8) {
                 Button("编辑") { state.openEditor(server) }
                 Button("记录续费") {
                     state.renewalServerID = server.id
@@ -35,19 +35,16 @@ struct ServerDetailView: View {
                 }
                 Spacer()
             }
-            .controlSize(.small)
+            .buttonStyle(GlassButtonStyle(compact: true))
             .padding(.horizontal, 14)
             .padding(.bottom, 8)
 
-            Picker("详情", selection: $tab) {
-                Text("连接").tag(0)
-                Text("账单").tag(1)
-                Text("资料").tag(2)
-                Text("域名与备注").tag(3)
-            }
-            .pickerStyle(.segmented)
+            GlassSegmented(
+                items: [(0, "连接"), (1, "账单"), (2, "资料"), (3, "域名与备注")],
+                selection: $tab
+            )
             .padding(.horizontal, 14)
-            .padding(.bottom, 6)
+            .padding(.bottom, 8)
 
             Hairline()
 
@@ -71,13 +68,14 @@ struct ServerDetailView: View {
         VStack(alignment: .leading, spacing: 16) {
             labeled("地址", server.ipAddress.isEmpty ? "未填写" : "\(server.username)@\(server.ipAddress):\(server.sshPort)")
             labeled("地区 / 套餐", [server.region, server.plan].filter { !$0.isEmpty }.joined(separator: " · ").ifEmpty("未填写"))
-            HStack {
+            HStack(spacing: 8) {
                 Button("复制 SSH 命令") {
                     do { state.copy(try Domain.sshCommand(server), label: " SSH 命令") }
                     catch { state.errorMessage = error.localizedDescription }
                 }
                 Button("在终端打开") { state.openSSH(server) }
             }
+            .buttonStyle(GlassButtonStyle(compact: true))
             SecretRow(
                 title: "SSH",
                 username: server.username,
@@ -98,6 +96,7 @@ struct ServerDetailView: View {
             )
             if !server.serverURL.isEmpty {
                 Button("打开服务商控制台") { state.openURL(server.serverURL) }
+                    .buttonStyle(GlassButtonStyle(compact: true))
             }
             SecretRow(
                 title: "面板",
@@ -110,6 +109,7 @@ struct ServerDetailView: View {
             )
             if !server.panelURL.isEmpty {
                 Button("打开面板") { state.openURL(server.panelURL) }
+                    .buttonStyle(GlassButtonStyle(compact: true))
             }
             Text("密码显示约 45 秒后自动隐藏，离开页面也会清空。")
                 .font(.caption)

@@ -37,6 +37,7 @@ struct RenewalsView: View {
                                         state.renewalServerID = server.id
                                         state.showingRenewal = true
                                     }
+                                    .buttonStyle(GlassButtonStyle(compact: true))
                                 }
                             }
                         }

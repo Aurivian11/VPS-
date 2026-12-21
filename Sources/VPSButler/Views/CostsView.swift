@@ -69,13 +69,14 @@ struct CostsView: View {
                             .font(.caption)
                             .foregroundStyle(.secondary)
                         HStack {
-                            TextField("组合名称", text: $groupName)
+                            LabeledGlassField(title: "组合名称") { TextField("组合名称", text: $groupName) }
                             Button("新建组合") {
                                 let name = groupName.trimmingCharacters(in: .whitespacesAndNewlines)
                                 guard !name.isEmpty else { return }
                                 state.upsertCostGroup(CostGroup(name: name, serverIds: servers.map(\.id)))
                                 groupName = ""
                             }
+                            .buttonStyle(GlassButtonStyle(prominent: true))
                         }
                         ForEach(state.vault.costGroups) { group in
                             let cost = Domain.calculateCustomMonthly(state.servers, serverIds: group.serverIds, rates: state.rates)
@@ -85,7 +86,9 @@ struct CostsView: View {
                                     Spacer()
                                     Text("¥ \(Domain.money(cost.monthlyTotal))/月")
                                     Button("编辑") { editingGroup = group }
+                                        .buttonStyle(GlassButtonStyle(compact: true))
                                     Button("删除", role: .destructive) { state.deleteCostGroup(group.id) }
+                                        .buttonStyle(GlassButtonStyle(compact: true))
                                 }
                                 Text("已选 \(group.serverIds.count) 台，计入 \(cost.includedCount) 台")
                                     .font(.caption)
@@ -106,16 +109,18 @@ struct CostsView: View {
                             HStack {
                                 Text("\(currency.rawValue) \(currency.label)")
                                 Spacer()
-                                TextField(
-                                    "汇率",
-                                    value: Binding(
-                                        get: { state.rates[currency.rawValue] ?? Domain.defaultRates[currency.rawValue] ?? 1 },
-                                        set: { value in
-                                            state.updateSettings { $0.rates[currency.rawValue] = value }
-                                        }
-                                    ),
-                                    format: .number
-                                )
+                                GlassField {
+                                    TextField(
+                                        "汇率",
+                                        value: Binding(
+                                            get: { state.rates[currency.rawValue] ?? Domain.defaultRates[currency.rawValue] ?? 1 },
+                                            set: { value in
+                                                state.updateSettings { $0.rates[currency.rawValue] = value }
+                                            }
+                                        ),
+                                        format: .number
+                                    )
+                                }
                                 .frame(width: 120)
                                 .disabled(currency == .CNY)
                             }
@@ -129,6 +134,7 @@ struct CostsView: View {
             CostGroupEditor(group: group)
                 .environment(state)
                 .frame(width: 420, height: 480)
+                .glassSheet()
         }
     }
 }
@@ -141,7 +147,7 @@ struct CostGroupEditor: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 12) {
             Text("编辑组合").font(.title2.weight(.semibold))
-            TextField("名称", text: $group.name)
+            LabeledGlassField(title: "名称") { TextField("名称", text: $group.name) }
             List(state.servers) { server in
                 Toggle(server.name, isOn: Binding(
                     get: { group.serverIds.contains(server.id) },
@@ -158,7 +164,7 @@ struct CostGroupEditor: View {
                     state.upsertCostGroup(group)
                     dismiss()
                 }
-                .buttonStyle(.borderedProminent)
+                .buttonStyle(GlassButtonStyle(prominent: true))
             }
         }
         .padding(20)
