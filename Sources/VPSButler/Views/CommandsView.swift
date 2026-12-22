@@ -49,7 +49,7 @@ struct CommandsView: View {
                                 .font(.body.monospaced())
                                 .textSelection(.enabled)
                             if !command.note.isEmpty {
-                                Text(command.note).font(.caption).foregroundStyle(.secondary)
+                                Text(command.note).font(.caption).foregroundStyle(Color.butlerSecondary)
                             }
                         }
                         .padding(.vertical, 4)
@@ -82,18 +82,18 @@ struct CommandEditor: View {
             VStack(alignment: .leading, spacing: 4) {
                 Text("命令")
                     .font(.caption)
-                    .foregroundStyle(.secondary)
+                    .foregroundStyle(Color.butlerSecondary)
                 TextEditor(text: $command.command)
                     .font(.body.monospaced())
                     .scrollContentBackground(.hidden)
                     .frame(minHeight: 140)
                     .padding(8)
-                    .background { GlassFill(radius: 8) }
+                    .background { GlassFill(radius: 8, role: .control) }
             }
             LabeledGlassField(title: "备注") { TextField("备注", text: $command.note, axis: .vertical) }
             Text("保存后只能复制，应用不会执行这些命令。")
                 .font(.caption)
-                .foregroundStyle(.secondary)
+                .foregroundStyle(Color.butlerSecondary)
             HStack {
                 Spacer()
                 Button("取消") { dismiss() }

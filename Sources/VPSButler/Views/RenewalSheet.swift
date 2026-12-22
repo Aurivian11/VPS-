@@ -18,7 +18,7 @@ struct RenewalSheet: View {
             Text("记录续费")
                 .font(.title2.weight(.semibold))
             if let server {
-                Text(server.name).foregroundStyle(.secondary)
+                Text(server.name).foregroundStyle(Color.butlerSecondary)
                 VStack(alignment: .leading, spacing: 10) {
                     LabeledGlassField(title: "实际支付金额") { TextField("实际支付金额", text: $amount) }
                     HStack {

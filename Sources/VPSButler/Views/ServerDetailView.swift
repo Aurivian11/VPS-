@@ -15,7 +15,7 @@ struct ServerDetailView: View {
                         if server.isPinned { Image(systemName: "pin.fill").foregroundStyle(.orange) }
                     }
                     Text(server.purpose.isEmpty ? "未填写用途" : server.purpose)
-                        .foregroundStyle(.secondary)
+                        .foregroundStyle(Color.butlerSecondary)
                 }
                 Spacer()
                 StatusBadge(status: server.status)
@@ -113,7 +113,7 @@ struct ServerDetailView: View {
             }
             Text("密码显示约 45 秒后自动隐藏，离开页面也会清空。")
                 .font(.caption)
-                .foregroundStyle(.secondary)
+                .foregroundStyle(Color.butlerSecondary)
         }
     }
 
@@ -132,14 +132,14 @@ struct ServerDetailView: View {
             Divider()
             Text("续费历史").font(.headline)
             if server.renewalHistory.isEmpty {
-                Text("还没有续费记录。").foregroundStyle(.secondary)
+                Text("还没有续费记录。").foregroundStyle(Color.butlerSecondary)
             } else {
                 ForEach(server.renewalHistory.reversed()) { record in
                     VStack(alignment: .leading, spacing: 4) {
                         Text("\(record.paidOn) 支付 \(record.currency.rawValue) \(record.amount)")
                         Text("到期日 \(record.previousExpiry ?? "无") → \(record.newExpiry) · \(record.cycle.label) × \(record.periods)")
                             .font(.caption)
-                            .foregroundStyle(.secondary)
+                            .foregroundStyle(Color.butlerSecondary)
                         if !record.note.isEmpty {
                             Text(record.note).font(.caption)
                         }
@@ -155,13 +155,13 @@ struct ServerDetailView: View {
             labeled("标签", server.tags.isEmpty ? "无" : server.tags.joined(separator: "、"))
             Text("用途记录").font(.headline)
             if server.usages.isEmpty {
-                Text("还没有用途记录。").foregroundStyle(.secondary)
+                Text("还没有用途记录。").foregroundStyle(Color.butlerSecondary)
             } else {
                 ForEach(server.usages) { usage in
                     VStack(alignment: .leading) {
                         Text("\(usage.date) · \(usage.kind.label) · \(usage.title)")
                         if !usage.detail.isEmpty {
-                            Text(usage.detail).font(.caption).foregroundStyle(.secondary)
+                            Text(usage.detail).font(.caption).foregroundStyle(Color.butlerSecondary)
                         }
                     }
                 }
@@ -173,14 +173,14 @@ struct ServerDetailView: View {
         VStack(alignment: .leading, spacing: 12) {
             Text("域名").font(.headline)
             if server.domains.isEmpty {
-                Text("还没有域名记录。").foregroundStyle(.secondary)
+                Text("还没有域名记录。").foregroundStyle(Color.butlerSecondary)
             } else {
                 ForEach(server.domains) { domain in
                     VStack(alignment: .leading) {
                         Text("\(domain.domain)  \(domain.recordType)")
                         Text(domain.target.isEmpty ? "未填写指向" : domain.target)
                             .font(.caption)
-                            .foregroundStyle(.secondary)
+                            .foregroundStyle(Color.butlerSecondary)
                         if !domain.sslNote.isEmpty || !domain.remark.isEmpty {
                             Text([domain.sslNote, domain.remark].filter { !$0.isEmpty }.joined(separator: " · "))
                                 .font(.caption)
@@ -197,7 +197,7 @@ struct ServerDetailView: View {
 
     private func labeled(_ title: String, _ value: String) -> some View {
         VStack(alignment: .leading, spacing: 4) {
-            Text(title).font(.caption).foregroundStyle(.secondary)
+            Text(title).font(.caption).foregroundStyle(Color.butlerSecondary)
             Text(value)
         }
     }

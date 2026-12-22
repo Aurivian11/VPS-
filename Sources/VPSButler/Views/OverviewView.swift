@@ -63,7 +63,7 @@ struct OverviewView: View {
                                     .font(.subheadline.weight(.semibold))
                                 if dueSoon.isEmpty {
                                     Text("30 天内没有到期机器。")
-                                        .foregroundStyle(.secondary)
+                                        .foregroundStyle(Color.butlerSecondary)
                                 } else {
                                     ForEach(dueSoon.prefix(8), id: \.0.id) { server, _ in
                                         Button {
@@ -75,7 +75,7 @@ struct OverviewView: View {
                                                     Text(server.name)
                                                     Text(server.provider.isEmpty ? "未填写服务商" : server.provider)
                                                         .font(.caption)
-                                                        .foregroundStyle(.secondary)
+                                                        .foregroundStyle(Color.butlerSecondary)
                                                 }
                                                 Spacer()
                                                 DueBadge(server: server)
@@ -98,7 +98,7 @@ struct OverviewView: View {
                                     .font(.subheadline.weight(.semibold))
                                 if recentRenewals.isEmpty {
                                     Text("还没有续费记录。")
-                                        .foregroundStyle(.secondary)
+                                        .foregroundStyle(Color.butlerSecondary)
                                 } else {
                                     ForEach(recentRenewals.prefix(8), id: \.1.id) { server, record in
                                         HStack {
@@ -106,11 +106,11 @@ struct OverviewView: View {
                                                 Text(server.name)
                                                 Text("\(record.paidOn) · \(record.currency.rawValue) \(record.amount)")
                                                     .font(.caption)
-                                                    .foregroundStyle(.secondary)
+                                                    .foregroundStyle(Color.butlerSecondary)
                                             }
                                             Spacer()
                                             Text(record.newExpiry)
-                                                .foregroundStyle(.secondary)
+                                                .foregroundStyle(Color.butlerSecondary)
                                                 .monospacedDigit()
                                         }
                                     }

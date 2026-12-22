@@ -30,7 +30,7 @@ struct CostsView: View {
                                 Text(group.name)
                                 Spacer()
                                 Text("¥ \(Domain.money(cost.monthlyTotal))")
-                                    .foregroundStyle(.secondary)
+                                    .foregroundStyle(Color.butlerSecondary)
                             }
                         }
                     }
@@ -52,9 +52,9 @@ struct CostsView: View {
                                     Text(server.name)
                                     Spacer()
                                     if let monthly = Domain.monthlyCNY(server, rates: state.rates) {
-                                        Text("¥ \(Domain.money(monthly))/月").foregroundStyle(.secondary)
+                                        Text("¥ \(Domain.money(monthly))/月").foregroundStyle(Color.butlerSecondary)
                                     } else {
-                                        Text("无有效价格").foregroundStyle(.secondary)
+                                        Text("无有效价格").foregroundStyle(Color.butlerSecondary)
                                     }
                                 }
                             }
@@ -67,7 +67,7 @@ struct CostsView: View {
                         Text("自定义组合").font(.headline)
                         Text("组合按所选机器单独计算，不受上方“参与统计”开关影响。")
                             .font(.caption)
-                            .foregroundStyle(.secondary)
+                            .foregroundStyle(Color.butlerSecondary)
                         HStack {
                             LabeledGlassField(title: "组合名称") { TextField("组合名称", text: $groupName) }
                             Button("新建组合") {
@@ -92,7 +92,7 @@ struct CostsView: View {
                                 }
                                 Text("已选 \(group.serverIds.count) 台，计入 \(cost.includedCount) 台")
                                     .font(.caption)
-                                    .foregroundStyle(.secondary)
+                                    .foregroundStyle(Color.butlerSecondary)
                             }
                             .padding(.vertical, 4)
                         }
@@ -104,7 +104,7 @@ struct CostsView: View {
                         Text("参考汇率（1 外币 = 多少人民币）").font(.headline)
                         Text("仅用于预算估算，不会发起付款。")
                             .font(.caption)
-                            .foregroundStyle(.secondary)
+                            .foregroundStyle(Color.butlerSecondary)
                         ForEach(CurrencyCode.allCases, id: \.self) { currency in
                             HStack {
                                 Text("\(currency.rawValue) \(currency.label)")

@@ -51,26 +51,44 @@ struct WindowChrome: NSViewRepresentable {
 struct Hairline: View {
     var body: some View {
         Rectangle()
-            .fill(Color(nsColor: .separatorColor).opacity(0.55))
+            .fill(Color(nsColor: .separatorColor))
             .frame(height: 1)
     }
 }
 
+extension Color {
+    static var butlerSecondary: Color {
+        Color(nsColor: .labelColor).opacity(0.82)
+    }
+}
+
 struct GlassFill: View {
+    enum Role {
+        case panel
+        case control
+    }
+
     var radius: CGFloat = 8
     var emphasized: Bool = false
+    var role: Role = .panel
 
     var body: some View {
         RoundedRectangle(cornerRadius: radius, style: .continuous)
-            .fill(Color.primary.opacity(emphasized ? 0.10 : 0.04))
+            .fill(fillColor)
             .background {
-                VisualEffectView(material: .hudWindow, blendingMode: .withinWindow)
+                VisualEffectView(material: .contentBackground, blendingMode: .withinWindow)
                     .clipShape(RoundedRectangle(cornerRadius: radius, style: .continuous))
             }
             .overlay {
                 RoundedRectangle(cornerRadius: radius, style: .continuous)
-                    .strokeBorder(Color.primary.opacity(0.10), lineWidth: 1)
+                    .strokeBorder(Color(nsColor: .separatorColor).opacity(emphasized ? 0.95 : 0.8), lineWidth: 1)
             }
+    }
+
+    private var fillColor: Color {
+        let base = Color(nsColor: role == .control ? .controlBackgroundColor : .windowBackgroundColor)
+        if emphasized { return base.opacity(role == .control ? 0.98 : 0.92) }
+        return base.opacity(role == .control ? 0.94 : 0.88)
     }
 }
 
@@ -85,7 +103,7 @@ struct GlassButtonStyle: ButtonStyle {
             .padding(.horizontal, compact ? 8 : 10)
             .padding(.vertical, compact ? 4 : 6)
             .background {
-                GlassFill(radius: 7, emphasized: prominent || configuration.isPressed)
+                GlassFill(radius: 7, emphasized: prominent || configuration.isPressed, role: .control)
             }
             .opacity(configuration.isPressed ? 0.82 : 1)
     }
@@ -100,7 +118,7 @@ struct GlassSearchField: View {
         HStack(spacing: 6) {
             Image(systemName: "magnifyingglass")
                 .font(.caption)
-                .foregroundStyle(.secondary)
+                .foregroundStyle(Color.butlerSecondary)
             TextField(placeholder, text: $text)
                 .textFieldStyle(.plain)
             if !text.isEmpty {
@@ -116,7 +134,7 @@ struct GlassSearchField: View {
         .padding(.horizontal, 9)
         .padding(.vertical, 6)
         .frame(width: width)
-        .background { GlassFill(radius: 8) }
+        .background { GlassFill(radius: 8, role: .control) }
     }
 }
 
@@ -132,13 +150,13 @@ struct GlassSegmented<Value: Hashable>: View {
                 } label: {
                     Text(item.1)
                         .font(.callout)
-                        .foregroundStyle(selection == item.0 ? Color.primary : Color.secondary)
+                        .foregroundStyle(selection == item.0 ? Color.primary : Color.butlerSecondary)
                         .padding(.horizontal, 10)
                         .padding(.vertical, 5)
                         .background {
                             if selection == item.0 {
                                 RoundedRectangle(cornerRadius: 6, style: .continuous)
-                                    .fill(Color.accentColor.opacity(0.22))
+                                    .fill(Color.accentColor.opacity(0.28))
                             }
                         }
                 }
@@ -146,7 +164,7 @@ struct GlassSegmented<Value: Hashable>: View {
             }
         }
         .padding(3)
-        .background { GlassFill(radius: 8) }
+        .background { GlassFill(radius: 8, role: .control) }
     }
 }
 
@@ -165,11 +183,11 @@ struct GlassMenuPicker<Value: Hashable>: View {
                     .foregroundStyle(.primary)
                 Image(systemName: "chevron.up.chevron.down")
                     .font(.caption2)
-                    .foregroundStyle(.secondary)
+                    .foregroundStyle(Color.butlerSecondary)
             }
             .padding(.horizontal, 10)
             .padding(.vertical, 6)
-            .background { GlassFill(radius: 8) }
+            .background { GlassFill(radius: 8, role: .control) }
         }
         .menuStyle(.borderlessButton)
         .buttonStyle(.plain)
@@ -185,7 +203,7 @@ struct GlassField<Content: View>: View {
             .textFieldStyle(.plain)
             .padding(.horizontal, 9)
             .padding(.vertical, 6)
-            .background { GlassFill(radius: 8) }
+            .background { GlassFill(radius: 8, role: .control) }
     }
 }
 
@@ -197,7 +215,7 @@ struct LabeledGlassField<Content: View>: View {
         VStack(alignment: .leading, spacing: 4) {
             Text(title)
                 .font(.caption)
-                .foregroundStyle(.secondary)
+                .foregroundStyle(Color.butlerSecondary)
             GlassField { content }
         }
     }
@@ -239,7 +257,7 @@ struct SheetChrome: NSViewRepresentable {
         for subview in view.subviews {
             guard let effect = subview as? NSVisualEffectView else { continue }
             effect.isHidden = false
-            effect.material = .hudWindow
+            effect.material = .windowBackground
             effect.blendingMode = .behindWindow
             effect.state = .active
             effect.isEmphasized = true
@@ -260,8 +278,11 @@ extension View {
         self
             .buttonStyle(GlassButtonStyle())
             .background {
-                VisualEffectView(material: .hudWindow, blendingMode: .behindWindow)
-                    .ignoresSafeArea()
+                ZStack {
+                    VisualEffectView(material: .windowBackground, blendingMode: .behindWindow)
+                    Color(nsColor: .windowBackgroundColor).opacity(0.84)
+                }
+                .ignoresSafeArea()
             }
             .background(SheetChrome())
             .presentationBackground(.clear)
@@ -289,7 +310,7 @@ struct StatusBadge: View {
                 .frame(width: 7, height: 7)
             Text(status.label)
                 .font(.caption)
-                .foregroundStyle(.secondary)
+                .foregroundStyle(Color.butlerSecondary)
         }
     }
 
@@ -314,10 +335,10 @@ struct DueBadge: View {
     }
 
     private func tone(_ days: Int?) -> Color {
-        guard let days else { return Color(nsColor: .secondaryLabelColor) }
+        guard let days else { return Color.butlerSecondary }
         if days < 0 { return Color(nsColor: .systemRed) }
         if days <= 7 { return Color(nsColor: .systemOrange) }
-        return Color(nsColor: .secondaryLabelColor)
+        return Color.butlerSecondary
     }
 }
 
@@ -331,14 +352,14 @@ struct MetricTile: View {
         VStack(alignment: .leading, spacing: 4) {
             Text(title)
                 .font(.caption)
-                .foregroundStyle(.secondary)
+                .foregroundStyle(Color.butlerSecondary)
             Text(value)
                 .font(.title3.weight(.semibold))
                 .foregroundStyle(tint)
                 .monospacedDigit()
             Text(footnote)
                 .font(.caption)
-                .foregroundStyle(.secondary)
+                .foregroundStyle(Color.butlerSecondary)
         }
         .frame(maxWidth: .infinity, alignment: .leading)
         .padding(.vertical, 4)
@@ -360,7 +381,7 @@ struct EmptyState: View {
                 .font(.headline)
             Text(detail)
                 .font(.callout)
-                .foregroundStyle(.secondary)
+                .foregroundStyle(Color.butlerSecondary)
                 .multilineTextAlignment(.center)
             if let actionTitle, let action {
                 Button(actionTitle, action: action)
@@ -413,15 +434,21 @@ struct SecretRow: View {
 extension View {
     func butlerBackground() -> some View {
         background {
-            VisualEffectView(material: .underWindowBackground, blendingMode: .behindWindow)
-                .ignoresSafeArea()
+            ZStack {
+                VisualEffectView(material: .underWindowBackground, blendingMode: .behindWindow)
+                Color(nsColor: .windowBackgroundColor).opacity(0.74)
+            }
+            .ignoresSafeArea()
         }
     }
 
     func inspectorBackground() -> some View {
         background {
-            VisualEffectView(material: .sidebar, blendingMode: .behindWindow)
-                .ignoresSafeArea()
+            ZStack {
+                VisualEffectView(material: .sidebar, blendingMode: .behindWindow)
+                Color(nsColor: .windowBackgroundColor).opacity(0.58)
+            }
+            .ignoresSafeArea()
         }
     }
 }

@@ -73,7 +73,7 @@ struct ServersView: View {
         HStack(spacing: 10) {
             Text("视图")
                 .font(.caption)
-                .foregroundStyle(.secondary)
+                .foregroundStyle(Color.butlerSecondary)
             GlassSegmented(
                 items: ServerViewMode.allCases.map { ($0, $0.label) },
                 selection: viewMode
@@ -116,7 +116,7 @@ struct ServersView: View {
                     VStack(alignment: .leading, spacing: 6) {
                         Text("\(group.name)  \(group.servers.count)")
                             .font(.caption.weight(.semibold))
-                            .foregroundStyle(.secondary)
+                            .foregroundStyle(Color.butlerSecondary)
                             .padding(.horizontal, 4)
                         VStack(spacing: 0) {
                             ForEach(group.servers) { server in
@@ -140,20 +140,20 @@ struct ServersView: View {
                     HStack {
                         if selecting {
                             Image(systemName: selected.contains(server.id) ? "checkmark.circle.fill" : "circle")
-                                .foregroundStyle(.secondary)
+                                .foregroundStyle(Color.butlerSecondary)
                         }
                         Text(server.name).font(.headline)
                         if server.isPinned {
                             Image(systemName: "pin.fill")
                                 .font(.caption2)
-                                .foregroundStyle(.secondary)
+                                .foregroundStyle(Color.butlerSecondary)
                         }
                         Spacer()
                         StatusBadge(status: server.status)
                     }
                     Text(server.ipAddress.isEmpty ? "未填写地址" : server.ipAddress)
                         .font(.caption.monospaced())
-                        .foregroundStyle(.secondary)
+                        .foregroundStyle(Color.butlerSecondary)
                     HStack {
                         Text(server.provider.isEmpty ? "未填写服务商" : server.provider)
                         Spacer()
@@ -163,7 +163,7 @@ struct ServersView: View {
                     if Domain.hasPrice(server) {
                         Text("\(server.monthlyCostCurrency.rawValue) \(server.monthlyCostAmount) / \(server.monthlyCostCycle.unit)")
                             .font(.caption)
-                            .foregroundStyle(.secondary)
+                            .foregroundStyle(Color.butlerSecondary)
                     }
                 }
             }
@@ -182,7 +182,7 @@ struct ServersView: View {
             HStack(spacing: 10) {
                 if selecting {
                     Image(systemName: selected.contains(server.id) ? "checkmark.circle.fill" : "circle")
-                        .foregroundStyle(.secondary)
+                        .foregroundStyle(Color.butlerSecondary)
                 }
                 VStack(alignment: .leading, spacing: 2) {
                     HStack(spacing: 6) {
@@ -190,12 +190,12 @@ struct ServersView: View {
                         if server.isPinned {
                             Image(systemName: "pin.fill")
                                 .font(.caption2)
-                                .foregroundStyle(.secondary)
+                                .foregroundStyle(Color.butlerSecondary)
                         }
                     }
                     Text("\(server.provider.isEmpty ? "未填写服务商" : server.provider) · \(server.ipAddress.isEmpty ? "无地址" : server.ipAddress)")
                         .font(.caption)
-                        .foregroundStyle(.secondary)
+                        .foregroundStyle(Color.butlerSecondary)
                 }
                 Spacer()
                 StatusBadge(status: server.status)
@@ -213,7 +213,7 @@ struct ServersView: View {
     private var batchBar: some View {
         HStack {
             Text("已选 \(selected.count) 台")
-                .foregroundStyle(.secondary)
+                .foregroundStyle(Color.butlerSecondary)
             Spacer()
             Menu("改状态") {
                 ForEach(ServerStatus.allCases, id: \.self) { status in

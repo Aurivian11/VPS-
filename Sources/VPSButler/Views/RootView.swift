@@ -21,8 +21,11 @@ struct RootView: View {
                     .listStyle(.sidebar)
                     .scrollContentBackground(.hidden)
                     .background {
-                        VisualEffectView(material: .sidebar, blendingMode: .behindWindow)
-                            .ignoresSafeArea()
+                        ZStack {
+                            VisualEffectView(material: .sidebar, blendingMode: .behindWindow)
+                            Color(nsColor: .windowBackgroundColor).opacity(0.5)
+                        }
+                        .ignoresSafeArea()
                     }
                 } detail: {
                     detail
@@ -128,7 +131,7 @@ struct RootView: View {
         VStack(spacing: 14) {
             Image(systemName: "lock.fill")
                 .font(.system(size: 28))
-                .foregroundStyle(.secondary)
+                .foregroundStyle(Color.butlerSecondary)
             Text("VPS 管家已锁定")
                 .font(.title3.weight(.semibold))
             GlassField {

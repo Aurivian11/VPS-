@@ -45,7 +45,7 @@ struct SettingsView: View {
                         ), in: 0...23)
                         Text("对开启提醒的机器，在到期前 7 天、前 1 天和当天各提醒一次。")
                             .font(.caption)
-                            .foregroundStyle(.secondary)
+                            .foregroundStyle(Color.butlerSecondary)
                         Button("立即检查一次") {
                             Task { await state.runReminderPass() }
                         }
@@ -75,7 +75,7 @@ struct SettingsView: View {
                         }
                         Text("应用运行时会轮询私聊指令：检查、到期 30、开销、帮助。回复不含 IP 和密码。")
                             .font(.caption)
-                            .foregroundStyle(.secondary)
+                            .foregroundStyle(Color.butlerSecondary)
                     }
                     .frame(maxWidth: .infinity, alignment: .leading)
                 }
@@ -108,7 +108,7 @@ struct SettingsView: View {
                         Text("备份与恢复").font(.headline)
                         Text("资料库使用 AES-256-GCM 加密，密钥保存在本机应用目录。每日自动备份保留 7 份，手动和恢复前备份保留 30 份。")
                             .font(.caption)
-                            .foregroundStyle(.secondary)
+                            .foregroundStyle(Color.butlerSecondary)
                         HStack(spacing: 8) {
                             Button("立即手动备份") {
                                 do {

@@ -21,7 +21,7 @@ struct RenewalsView: View {
                     VStack(alignment: .leading, spacing: 10) {
                         Text("到期一览").font(.headline)
                         if upcoming.isEmpty {
-                            Text("还没有服务器。").foregroundStyle(.secondary)
+                            Text("还没有服务器。").foregroundStyle(Color.butlerSecondary)
                         } else {
                             ForEach(upcoming) { server in
                                 HStack {
@@ -29,7 +29,7 @@ struct RenewalsView: View {
                                         Text(server.name)
                                         Text(server.renewalDate.isEmpty ? "未设置到期日" : server.renewalDate)
                                             .font(.caption)
-                                            .foregroundStyle(.secondary)
+                                            .foregroundStyle(Color.butlerSecondary)
                                     }
                                     Spacer()
                                     DueBadge(server: server)
@@ -50,7 +50,7 @@ struct RenewalsView: View {
                         Text("续费历史").font(.headline)
                         if rows.isEmpty {
                             Text("还没有续费记录。记录后会自动顺延到期日。")
-                                .foregroundStyle(.secondary)
+                                .foregroundStyle(Color.butlerSecondary)
                         } else {
                             ForEach(rows, id: \.1.id) { server, record in
                                 VStack(alignment: .leading, spacing: 4) {
@@ -61,7 +61,7 @@ struct RenewalsView: View {
                                     }
                                     Text("\(record.paidOn) · \(record.cycle.label) × \(record.periods) · \(record.previousExpiry ?? "无") → \(record.newExpiry)")
                                         .font(.caption)
-                                        .foregroundStyle(.secondary)
+                                        .foregroundStyle(Color.butlerSecondary)
                                     if !record.note.isEmpty {
                                         Text(record.note).font(.caption)
                                     }
