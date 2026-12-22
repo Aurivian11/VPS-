@@ -7,6 +7,7 @@ let package = Package(
     products: [
         .library(name: "VPSButlerCore", targets: ["VPSButlerCore"]),
         .executable(name: "VPSButler", targets: ["VPSButler"]),
+        .executable(name: "VPSButlerWidget", targets: ["VPSButlerWidget"]),
     ],
     targets: [
         .target(
@@ -17,6 +18,17 @@ let package = Package(
             name: "VPSButler",
             dependencies: ["VPSButlerCore"],
             path: "Sources/VPSButler"
+        ),
+        .executableTarget(
+            name: "VPSButlerWidget",
+            dependencies: ["VPSButlerCore"],
+            path: "Sources/VPSButlerWidget",
+            swiftSettings: [
+                .unsafeFlags(["-application-extension"]),
+            ],
+            linkerSettings: [
+                .unsafeFlags(["-Xlinker", "-e", "-Xlinker", "_NSExtensionMain", "-application-extension"]),
+            ]
         ),
         .testTarget(
             name: "VPSButlerTests",

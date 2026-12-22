@@ -30,5 +30,16 @@
 	<string>用于在服务器到期前发送本地提醒。</string>
 	<key>NSAppleEventsUsageDescription</key>
 	<string>用于在终端中打开所选服务器的 SSH 会话。</string>
+	<key>CFBundleURLTypes</key>
+	<array>
+		<dict>
+			<key>CFBundleURLName</key>
+			<string>local.vpsbutler.app</string>
+			<key>CFBundleURLSchemes</key>
+			<array>
+				<string>vpsbutler</string>
+			</array>
+		</dict>
+	</array>
 </dict>
 </plist>

@@ -15,6 +15,16 @@ struct SettingsView: View {
         ScrollView {
             VStack(alignment: .leading, spacing: 16) {
                 Panel {
+                    VStack(alignment: .leading, spacing: 8) {
+                        Text("桌面小组件").font(.headline)
+                        Text("在桌面空白处右键，选择编辑小组件，然后添加“VPS 管家”。小组件显示本月开销和即将到期的服务器，不含地址和密码。开启本机锁定后，小组件不再显示这些资料。")
+                            .font(.caption)
+                            .foregroundStyle(Color.butlerSecondary)
+                    }
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                }
+
+                Panel {
                     VStack(alignment: .leading, spacing: 12) {
                         Text("外观").font(.headline)
                         HStack {

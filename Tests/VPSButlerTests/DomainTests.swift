@@ -123,4 +123,22 @@ final class DomainTests: XCTestCase {
         XCTAssertFalse(text.contains("demo-ssh-tokyo"))
         XCTAssertTrue(TelegramFormat.helpText().contains("不含 IP"))
     }
+
+    func testWidgetSnapshotHidesSecretsAndLock() throws {
+        let vault = Domain.sampleVault()
+        let snapshot = WidgetSnapshot.make(from: vault)
+        let encoded = String(data: try JSONEncoder().encode(snapshot), encoding: .utf8) ?? ""
+        XCTAssertFalse(snapshot.locked)
+        XCTAssertFalse(encoded.contains("203.0.113"))
+        XCTAssertFalse(encoded.contains("demo-ssh"))
+        XCTAssertFalse(snapshot.dueSoon.isEmpty)
+
+        var locked = vault
+        locked.settings.lockEnabled = true
+        let hidden = WidgetSnapshot.make(from: locked)
+        XCTAssertTrue(hidden.locked)
+        XCTAssertTrue(hidden.dueSoon.isEmpty)
+        XCTAssertEqual(hidden.serverCount, 0)
+        XCTAssertEqual(hidden.monthlyCNY, 0)
+    }
 }

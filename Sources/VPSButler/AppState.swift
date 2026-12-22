@@ -5,6 +5,7 @@ import Observation
 import SwiftUI
 import UserNotifications
 import VPSButlerCore
+import WidgetKit
 
 enum SidebarItem: String, CaseIterable, Identifiable {
     case overview, servers, costs, renewals, commands, settings
@@ -77,6 +78,7 @@ final class AppState {
         do {
             key = try LocalKeyStore.loadOrCreateKey()
             try loadVault()
+            publishWidgetSnapshot()
             refreshBackups()
             isLocked = vault.settings.lockEnabled
             startTimers()
@@ -111,6 +113,16 @@ final class AppState {
         guard let key else { throw DomainError.message("资料库密钥不可用。") }
         let data = try VaultCrypto.seal(vault, key: key)
         try data.write(to: try VaultPaths.vaultURL(), options: .atomic)
+        publishWidgetSnapshot()
+    }
+
+    private func publishWidgetSnapshot() {
+        do {
+            try WidgetSnapshotStore.write(WidgetSnapshot.make(from: vault))
+            WidgetCenter.shared.reloadAllTimelines()
+        } catch {
+            // The widget is optional; a snapshot failure should not block saving the vault.
+        }
     }
 
     func updateSettings(_ mutate: (inout AppSettings) -> Void) {

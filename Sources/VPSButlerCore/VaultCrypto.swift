@@ -52,4 +52,14 @@ public enum VaultPaths {
     public static func backupsDirectory(fileManager: FileManager = .default) throws -> URL {
         try supportDirectory(fileManager: fileManager).appendingPathComponent("backups", isDirectory: true)
     }
+
+    public static func widgetSnapshotURL(fileManager: FileManager = .default) throws -> URL {
+        try supportDirectory(fileManager: fileManager).appendingPathComponent("widget-snapshot.json")
+    }
+
+    public static func widgetContainerSnapshotURL(homeDirectory: URL = FileManager.default.homeDirectoryForCurrentUser) -> URL {
+        homeDirectory
+            .appendingPathComponent("Library/Containers/local.vpsbutler.app.widget/Data/Library/Application Support/VPSButler", isDirectory: true)
+            .appendingPathComponent("widget-snapshot.json")
+    }
 }
