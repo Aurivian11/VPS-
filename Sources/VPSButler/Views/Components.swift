@@ -7,12 +7,15 @@ struct VisualEffectView: NSViewRepresentable {
     var blendingMode: NSVisualEffectView.BlendingMode = .behindWindow
     var emphasized: Bool = false
 
+    var alpha: CGFloat = 1
+
     func makeNSView(context: Context) -> NSVisualEffectView {
         let view = NSVisualEffectView()
         view.material = material
         view.blendingMode = blendingMode
         view.state = .followsWindowActiveState
         view.isEmphasized = emphasized
+        view.alphaValue = alpha
         return view
     }
 
@@ -21,6 +24,7 @@ struct VisualEffectView: NSViewRepresentable {
         view.blendingMode = blendingMode
         view.state = .followsWindowActiveState
         view.isEmphasized = emphasized
+        view.alphaValue = alpha
     }
 }
 
@@ -76,19 +80,22 @@ struct GlassFill: View {
         RoundedRectangle(cornerRadius: radius, style: .continuous)
             .fill(fillColor)
             .background {
-                VisualEffectView(material: .contentBackground, blendingMode: .withinWindow)
-                    .clipShape(RoundedRectangle(cornerRadius: radius, style: .continuous))
+                if role == .panel {
+                    VisualEffectView(material: .hudWindow, blendingMode: .withinWindow, alpha: 0.55)
+                        .clipShape(RoundedRectangle(cornerRadius: radius, style: .continuous))
+                }
             }
             .overlay {
                 RoundedRectangle(cornerRadius: radius, style: .continuous)
-                    .strokeBorder(Color(nsColor: .separatorColor).opacity(emphasized ? 0.95 : 0.8), lineWidth: 1)
+                    .strokeBorder(Color.primary.opacity(emphasized ? 0.22 : 0.16), lineWidth: 1)
             }
     }
 
     private var fillColor: Color {
-        let base = Color(nsColor: role == .control ? .controlBackgroundColor : .windowBackgroundColor)
-        if emphasized { return base.opacity(role == .control ? 0.98 : 0.92) }
-        return base.opacity(role == .control ? 0.94 : 0.88)
+        if role == .control {
+            return Color.primary.opacity(emphasized ? 0.06 : 0.015)
+        }
+        return Color(nsColor: .windowBackgroundColor).opacity(emphasized ? 0.22 : 0.12)
     }
 }
 
@@ -257,7 +264,7 @@ struct SheetChrome: NSViewRepresentable {
         for subview in view.subviews {
             guard let effect = subview as? NSVisualEffectView else { continue }
             effect.isHidden = false
-            effect.material = .windowBackground
+            effect.material = .hudWindow
             effect.blendingMode = .behindWindow
             effect.state = .active
             effect.isEmphasized = true
@@ -279,8 +286,8 @@ extension View {
             .buttonStyle(GlassButtonStyle())
             .background {
                 ZStack {
-                    VisualEffectView(material: .windowBackground, blendingMode: .behindWindow)
-                    Color(nsColor: .windowBackgroundColor).opacity(0.84)
+                    VisualEffectView(material: .hudWindow, blendingMode: .behindWindow)
+                    Color(nsColor: .windowBackgroundColor).opacity(0.38)
                 }
                 .ignoresSafeArea()
             }
@@ -436,7 +443,7 @@ extension View {
         background {
             ZStack {
                 VisualEffectView(material: .underWindowBackground, blendingMode: .behindWindow)
-                Color(nsColor: .windowBackgroundColor).opacity(0.74)
+                Color(nsColor: .windowBackgroundColor).opacity(0.28)
             }
             .ignoresSafeArea()
         }
@@ -446,7 +453,7 @@ extension View {
         background {
             ZStack {
                 VisualEffectView(material: .sidebar, blendingMode: .behindWindow)
-                Color(nsColor: .windowBackgroundColor).opacity(0.58)
+                Color(nsColor: .windowBackgroundColor).opacity(0.22)
             }
             .ignoresSafeArea()
         }

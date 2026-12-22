@@ -23,7 +23,7 @@ struct RootView: View {
                     .background {
                         ZStack {
                             VisualEffectView(material: .sidebar, blendingMode: .behindWindow)
-                            Color(nsColor: .windowBackgroundColor).opacity(0.5)
+                            Color(nsColor: .windowBackgroundColor).opacity(0.18)
                         }
                         .ignoresSafeArea()
                     }
