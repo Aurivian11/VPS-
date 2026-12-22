@@ -79,6 +79,7 @@ final class AppState {
             key = try LocalKeyStore.loadOrCreateKey()
             try loadVault()
             publishWidgetSnapshot()
+            DesktopStatusPanelController.shared.show()
             refreshBackups()
             isLocked = vault.settings.lockEnabled
             startTimers()
@@ -120,6 +121,7 @@ final class AppState {
         do {
             try WidgetSnapshotStore.write(WidgetSnapshot.make(from: vault))
             WidgetCenter.shared.reloadAllTimelines()
+            DesktopStatusPanelController.shared.refresh()
         } catch {
             // The widget is optional; a snapshot failure should not block saving the vault.
         }

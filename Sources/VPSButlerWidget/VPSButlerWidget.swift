@@ -134,7 +134,7 @@ struct VPSButlerStatusWidget: Widget {
         StaticConfiguration(kind: "local.vpsbutler.widget.status", provider: SnapshotProvider()) { entry in
             VPSButlerWidgetView(entry: entry)
                 .containerBackground(for: .widget) {
-                    Color(nsColor: .windowBackgroundColor)
+                    Color.clear
                 }
         }
         .configurationDisplayName("VPS 管家")

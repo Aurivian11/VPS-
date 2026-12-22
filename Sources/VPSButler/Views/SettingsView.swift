@@ -17,7 +17,7 @@ struct SettingsView: View {
                 Panel {
                     VStack(alignment: .leading, spacing: 8) {
                         Text("桌面小组件").font(.headline)
-                        Text("在桌面空白处右键，选择编辑小组件，然后添加“VPS 管家”。小组件显示本月开销和即将到期的服务器，不含地址和密码。开启本机锁定后，小组件不再显示这些资料。")
+                        Text("打开应用后，桌面左上角会显示透明背景的到期和开销。系统小组件也可以添加，但 macOS 会给它加上白底。两者都不显示地址和密码。开启本机锁定后，不再显示服务器资料。")
                             .font(.caption)
                             .foregroundStyle(Color.butlerSecondary)
                     }
